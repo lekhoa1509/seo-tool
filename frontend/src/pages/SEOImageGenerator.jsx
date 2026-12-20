@@ -1,3 +1,4 @@
+import { useModels } from '../Models';
 import React, { useMemo, useState } from 'react';
 import {
   Check,
@@ -47,6 +48,7 @@ function imageToSrc(image, outputFormat) {
 }
 
 export default function SEOImageGenerator() {
+  const { image } = useModels();
   const [mode, setMode] = useState('generate');
   const [form, setForm] = useState({
     topic: '',
@@ -166,7 +168,7 @@ export default function SEOImageGenerator() {
             <ImageIcon size={24} className="text-teal-500" />
             Tạo ảnh SEO
           </h1>
-          <p className="text-slate-500 text-sm mt-1">Tạo mới hoặc upload ảnh để ghép/chỉnh theo prompt bằng cx/gpt-5.4-image</p>
+          <p className="text-slate-500 text-sm mt-1">Tạo mới hoặc upload ảnh để ghép/chỉnh theo prompt bằng {image}</p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-xl border border-teal-100 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-700">
           <Sparkles size={15} />
@@ -365,7 +367,7 @@ export default function SEOImageGenerator() {
             <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
               <div>
                 <h2 className="font-semibold text-slate-800">Preview</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Model: cx/gpt-5.4-image</p>
+                <p className="text-xs text-slate-500 mt-0.5">Model: {image}</p>
               </div>
               {result && (
                 <div className="flex gap-2">

@@ -1,29 +1,13 @@
+import { getChatModel } from '../config/models.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-const DEFAULT_MODEL = 'cx/gpt-5.5';
 const DEFAULT_SYSTEM_PROMPT = `You are a helpful AI assistant inside an SEO productivity app.
 Answer naturally, be practical, and match the user's language.
 When the user asks for SEO, content, coding, or analysis, give concrete steps and useful examples.`;
 
-const ALLOWED_MODELS = new Set([
-  'cx/gpt-5.5',
-  'cc/claude-opus-4-7',
-  'cc/claude-fable-5',
-]);
-
-const MODEL_ALIASES = new Map([
-  ['kr/claude-opus-4.7', 'cc/claude-opus-4-7'],
-  ['kr/claude-opus-4-7', 'cc/claude-opus-4-7'],
-  ['cc/claude-opus-4.7', 'cc/claude-opus-4-7'],
-]);
-
-function normalizeModel(model) {
-  return MODEL_ALIASES.get(model) || model;
-}
-
-function getChatConfig(modelOverride) {
+function getChatConfig() {
   const apiKey = process.env.GPT_CHAT_API_KEY;
   const baseURL = process.env.GPT_CHAT_BASE_URL?.replace(/\/$/, '');
 
@@ -35,12 +19,7 @@ function getChatConfig(modelOverride) {
     throw new Error('GPT chat base URL is not configured. Please set GPT_CHAT_BASE_URL in backend/.env');
   }
 
-  let model = normalizeModel(modelOverride || process.env.GPT_CHAT_MODEL || DEFAULT_MODEL);
-  if (!ALLOWED_MODELS.has(model)) {
-    model = DEFAULT_MODEL;
-  }
-
-  return { apiKey, baseURL, model };
+  return { apiKey, baseURL, model: getChatModel() };
 }
 
 function formatChatApiError(errorText, fallbackMessage) {
@@ -127,7 +106,7 @@ export function buildChatMessages(messages = [], systemPrompt = DEFAULT_SYSTEM_P
 }
 
 export async function createGptChatCompletion(messages, options = {}) {
-  const { apiKey, baseURL, model } = getChatConfig(options.model);
+  const { apiKey, baseURL, model } = getChatConfig();
   const payload = {
     model,
     messages,
@@ -184,7 +163,7 @@ export async function createGptChatCompletion(messages, options = {}) {
 }
 
 export async function createGptChatCompletionStream(messages, options = {}) {
-  const { apiKey, baseURL, model } = getChatConfig(options.model);
+  const { apiKey, baseURL, model } = getChatConfig();
   const payload = {
     model,
     messages,
@@ -248,7 +227,7 @@ export async function createGptChatCompletionStream(messages, options = {}) {
 }
 
 export async function streamGptChatCompletion(messages, res, options = {}) {
-  const { apiKey, baseURL, model } = getChatConfig(options.model);
+  const { apiKey, baseURL, model } = getChatConfig();
   const writeDone = options.writeDone !== false;
   const endResponse = options.endResponse !== false;
 
@@ -330,5 +309,3 @@ export async function streamGptChatCompletion(messages, res, options = {}) {
 
   finishStream();
 }
-
-export const SUPPORTED_CHAT_MODELS = Array.from(ALLOWED_MODELS);

@@ -1,3 +1,4 @@
+import { useModels } from '../Models';
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
@@ -80,7 +81,7 @@ const navItems = [
     path: '/chat',
     icon: MessageSquare,
     color: 'text-indigo-500',
-    badge: 'GPT-5.5',
+    badge: 'GPT',
   },
   {
     label: 'Tạo ảnh SEO',
@@ -111,6 +112,7 @@ const navItems = [
 ];
 
 export default function Sidebar({ onClose }) {
+  const { chat: model } = useModels();
   const location = useLocation();
 
   return (
@@ -176,7 +178,7 @@ export default function Sidebar({ onClose }) {
         <div className="bg-gradient-to-br from-primary-50 to-indigo-50 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles size={14} className="text-primary-600" />
-            <span className="text-xs font-semibold text-primary-700">GPT-5.5 Chat</span>
+            <span className="text-xs font-semibold text-primary-700 break-all">{model}</span>
           </div>
           <p className="text-xs text-slate-500 leading-relaxed">
             Có trợ lý chat riêng và bộ công cụ SEO AI cho công việc hằng ngày

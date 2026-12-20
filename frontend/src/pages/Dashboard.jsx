@@ -1,3 +1,4 @@
+import { useModels } from '../Models';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -6,7 +7,7 @@ import {
   Package, FileSearch,
 } from 'lucide-react';
 
-const tools = [
+const getTools = (model) => [
   {
     title: 'Keyword Research',
     description: 'Khám phá từ khóa tiềm năng, phân tích volume, độ khó và search intent',
@@ -49,7 +50,7 @@ const tools = [
   },
   {
     title: 'AI Content Writer',
-    description: 'Viết blog hoặc bài sản phẩm SEO với GPT-5.5, kèm meta, schema và ảnh AI',
+    description: `Viết blog hoặc bài sản phẩm SEO với ${model}, kèm meta, schema và ảnh AI`,
     icon: PenTool,
     path: '/blog',
     color: 'from-pink-500 to-rose-600',
@@ -79,7 +80,7 @@ const tools = [
   },
   {
     title: 'Chat GPT',
-    description: 'Trò chuyện trực tiếp với GPT-5.5 để brainstorm, phân tích SEO, viết nội dung và hỗ trợ code',
+    description: `Trò chuyện trực tiếp với ${model} để brainstorm, phân tích SEO, viết nội dung và hỗ trợ code`,
     icon: MessageSquare,
     path: '/chat',
     color: 'from-indigo-500 to-violet-600',
@@ -119,14 +120,15 @@ const tools = [
   },
 ];
 
-const stats = [
-  { label: 'AI Chat Model', value: 'GPT-5.5', icon: Sparkles, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+const getStats = (model) => [
+  { label: 'AI Chat Model', value: model, icon: Sparkles, color: 'text-indigo-600', bg: 'bg-indigo-50' },
   { label: 'Tools Available', value: '11 Tools', icon: Zap, color: 'text-blue-600', bg: 'bg-blue-50' },
   { label: 'SEO Checks', value: '50+ Checks', icon: Shield, color: 'text-emerald-600', bg: 'bg-emerald-50' },
   { label: 'Performance', value: 'Real-time', icon: TrendingUp, color: 'text-orange-600', bg: 'bg-orange-50' },
 ];
 
 export default function Dashboard() {
+  const { chat: model } = useModels();
   return (
     <div className="animate-fadeIn space-y-8">
       {/* Hero section */}
@@ -138,7 +140,7 @@ export default function Dashboard() {
         <div className="relative">
           <div className="flex items-center gap-2 mb-3">
             <Sparkles size={20} className="text-yellow-300" />
-            <span className="text-sm font-medium text-indigo-200">Powered by GPT-5.5 Chat</span>
+            <span className="text-sm font-medium text-indigo-200">Powered by {model} Chat</span>
           </div>
           <h1 className="text-3xl font-bold mb-2">SEO Pro Tool</h1>
           <p className="text-indigo-200 text-lg max-w-xl">
@@ -172,7 +174,7 @@ export default function Dashboard() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat) => {
+        {getStats(model).map((stat) => {
           const Icon = stat.icon;
           return (
             <div key={stat.label} className="card p-4 flex items-center gap-4">
@@ -180,7 +182,7 @@ export default function Dashboard() {
                 <Icon size={18} className={stat.color} />
               </div>
               <div>
-                <div className={`font-bold text-lg leading-none ${stat.color}`}>{stat.value}</div>
+                <div className={`font-bold text-lg break-all leading-none ${stat.color}`}>{stat.value}</div>
                 <div className="text-xs text-slate-500 mt-0.5">{stat.label}</div>
               </div>
             </div>
@@ -192,7 +194,7 @@ export default function Dashboard() {
       <div>
         <h2 className="text-xl font-bold text-slate-800 mb-4">Tất cả công cụ</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {tools.map((tool) => {
+          {getTools(model).map((tool) => {
             const Icon = tool.icon;
             return (
               <Link

@@ -1,14 +1,14 @@
+import { getImageModel } from '../config/models.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-const DEFAULT_IMAGE_MODEL = 'cx/gpt-5.4-image';
 const DEFAULT_IMAGE_BASE_URL = 'http://localhost:20128/v1';
 
 function getImageConfig() {
   const apiKey = process.env.GPT_IMAGE_API_KEY || process.env.GPT_CHAT_API_KEY;
   const baseURL = (process.env.GPT_IMAGE_BASE_URL || DEFAULT_IMAGE_BASE_URL).replace(/\/$/, '');
-  const model = process.env.GPT_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
+  const model = getImageModel();
 
   if (!apiKey || apiKey.includes('your_')) {
     throw new Error('GPT image API key is not configured. Please set GPT_IMAGE_API_KEY in backend/.env');

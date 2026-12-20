@@ -1,3 +1,4 @@
+import { useModels } from '../Models';
 import React, { useState } from 'react';
 import {
   Users, Plus, X, Loader2, TrendingUp, Target, Link2, Search, BookOpen, Zap,
@@ -258,6 +259,7 @@ const TopKeywordTable = ({ keywords }) => {
 };
 
 export default function CompetitorAnalysis() {
+  const { chat: model } = useModels();
   const [form, setForm] = useState({
     yourDomain: '',
     competitors: ['', ''],
@@ -314,7 +316,7 @@ export default function CompetitorAnalysis() {
           <Users size={24} className="text-orange-500" />
           Phân tích đối thủ cạnh tranh
         </h1>
-        <p className="text-slate-500 text-sm mt-1">Phân tích như SEMrush với cx/gpt-5.5</p>
+        <p className="text-slate-500 text-sm mt-1">Phân tích như SEMrush với {model}</p>
       </div>
 
       <div className="card p-5">

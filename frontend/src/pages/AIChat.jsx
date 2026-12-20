@@ -1,3 +1,4 @@
+import { useModels } from '../Models';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bot,
@@ -23,29 +24,7 @@ import ChatMarkdown from '../components/ChatMarkdown.jsx';
 import DocumentDrawer from '../components/DocumentDrawer.jsx';
 
 const STORAGE_KEY = 'seo_pro_gpt_chat_messages_v2';
-const MODEL_KEY = 'seo_pro_gpt_chat_model';
 const MODE_KEY = 'seo_pro_gpt_chat_mode';
-
-const MODELS = [
-  {
-    id: 'cx/gpt-5.5',
-    label: 'GPT-5.5',
-    sub: 'cx/gpt-5.5',
-    description: 'Tốc độ nhanh, đa năng',
-  },
-  {
-    id: 'cc/claude-opus-4-7',
-    label: 'Claude Opus 4.7',
-    sub: 'cc/claude-opus-4-7',
-    description: 'Lý luận sâu, viết dài',
-  },
-];
-
-const MODEL_ALIASES = {
-  'kr/claude-opus-4.7': 'cc/claude-opus-4-7',
-  'kr/claude-opus-4-7': 'cc/claude-opus-4-7',
-  'cc/claude-opus-4.7': 'cc/claude-opus-4-7',
-};
 
 const MODES = [
   { id: 'balanced', label: 'Cân bằng' },
@@ -82,11 +61,6 @@ function loadStored(key, fallback) {
   } catch {
     return fallback;
   }
-}
-
-function normalizeModelId(value) {
-  const modelId = MODEL_ALIASES[value] || value;
-  return MODELS.some((entry) => entry.id === modelId) ? modelId : MODELS[0].id;
 }
 
 function loadStoredMessages() {
@@ -165,10 +139,10 @@ function buildRequestHistory(messages) {
 }
 
 export default function AIChat() {
+  const { chat: model } = useModels();
   const [messages, setMessages] = useState(loadStoredMessages);
   const [input, setInput] = useState('');
   const [mode, setMode] = useState(() => loadStored(MODE_KEY, 'balanced'));
-  const [model, setModel] = useState(() => normalizeModelId(loadStored(MODEL_KEY, MODELS[0].id)));
   const [attachments, setAttachments] = useState([]);
   const [streaming, setStreaming] = useState(false);
   const [generatingImage, setGeneratingImage] = useState(false);
@@ -185,15 +159,9 @@ export default function AIChat() {
 
   const hasMessages = messages.length > 0;
   const canSend = (input.trim() || attachments.length) && !streaming && !generatingImage;
-  const activeModel = MODELS.find((entry) => entry.id === model) || MODELS[0];
-
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
   }, [messages]);
-
-  useEffect(() => {
-    localStorage.setItem(MODEL_KEY, JSON.stringify(model));
-  }, [model]);
 
   useEffect(() => {
     localStorage.setItem(MODE_KEY, JSON.stringify(mode));
@@ -357,7 +325,6 @@ export default function AIChat() {
           systemPrompt: MODE_PROMPTS[mode],
           temperature: mode === 'creative' ? 0.85 : 0.7,
           max_tokens: 4000,
-          model,
         }),
         signal: controller.signal,
       });
@@ -571,7 +538,7 @@ export default function AIChat() {
             {!hasMessages ? (
               <EmptyState
                 onPrompt={(prompt) => sendChat(prompt, [])}
-                modelLabel={activeModel.label}
+                modelLabel={model}
               />
             ) : (
               <div className="space-y-5">
@@ -604,7 +571,7 @@ export default function AIChat() {
             streaming={streaming}
             canSend={canSend}
             onStop={handleStop}
-            modelLabel={activeModel.label}
+            modelLabel={model}
           />
 
           <input
@@ -622,33 +589,7 @@ export default function AIChat() {
             <div className="mb-3 flex items-center gap-2">
               <Bot size={16} className="text-indigo-500" />
               <h2 className="text-sm font-semibold text-slate-800">Model</h2>
-            </div>
-            <div className="space-y-2">
-              {MODELS.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => setModel(entry.id)}
-                  className={`w-full rounded-lg border px-3 py-2 text-left transition-colors ${
-                    model === entry.id
-                      ? 'border-primary-200 bg-primary-50'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`text-sm font-semibold ${
-                        model === entry.id ? 'text-primary-700' : 'text-slate-800'
-                      }`}
-                    >
-                      {entry.label}
-                    </span>
-                    {model === entry.id && <Check size={14} className="text-primary-600" />}
-                  </div>
-                  <div className="text-xs text-slate-500">{entry.sub}</div>
-                  <div className="mt-1 text-[11px] text-slate-400">{entry.description}</div>
-                </button>
-              ))}
+              <span className="text-sm break-all">{model}</span>
             </div>
           </div>
 

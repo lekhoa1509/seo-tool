@@ -113,6 +113,7 @@ export const gscAPI = {
 };
 
 export const settingsAPI = {
+  models: () => api.get('/settings/models'),
   get: () => api.get('/settings'),
   save: (data) => api.post('/settings', data),
 };

@@ -5,7 +5,6 @@ import {
 } from '../services/gptChat.js';
 
 const router = Router();
-const KEYWORD_MODEL = 'cx/gpt-5.5';
 
 function cleanJsonText(text) {
   return String(text || '')
@@ -41,7 +40,6 @@ async function keywordJsonCompletion(systemPrompt, userPrompt, options = {}) {
     {
       ...options,
       json: true,
-      model: KEYWORD_MODEL,
     }
   );
 

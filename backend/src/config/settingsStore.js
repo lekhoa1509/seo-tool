@@ -34,7 +34,7 @@ function writeSettingsFile(data) {
 export function loadSettingsIntoEnv() {
   const saved = readSettingsFile();
   for (const [key, value] of Object.entries(saved)) {
-    if (value && !process.env[key]) {
+    if (value && (!process.env[key] || key === 'GPT_CHAT_MODEL' || key === 'GPT_IMAGE_MODEL')) {
       process.env[key] = value;
     }
   }

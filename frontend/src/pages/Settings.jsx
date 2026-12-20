@@ -1,3 +1,4 @@
+import { useModels } from '../Models';
 import React, { useEffect, useState } from 'react';
 import { Settings as SettingsIcon, Save, Loader2, CheckCircle, Eraser, Download, RefreshCw, PartyPopper } from 'lucide-react';
 import { settingsAPI } from '../utils/api';
@@ -142,6 +143,7 @@ function UpdateChecker() {
 }
 
 export default function Settings() {
+  const { setModels } = useModels();
   const [fields, setFields] = useState([]);
   const [form, setForm] = useState({});
   const [loading, setLoading] = useState(true);
@@ -187,7 +189,8 @@ export default function Settings() {
         payload[field.key] = form[field.key];
       }
 
-      await settingsAPI.save(payload);
+      const { models } = await settingsAPI.save(payload);
+      setModels(models);
       const data = await settingsAPI.get();
       setFields(data.fields || []);
       setForm({});

@@ -16,12 +16,11 @@ const upload = multer({
 
 router.post('/message', async (req, res) => {
   try {
-    const { messages, systemPrompt, temperature, max_tokens, model } = req.body;
+    const { messages, systemPrompt, temperature, max_tokens } = req.body;
     const chatMessages = buildChatMessages(messages, systemPrompt);
     const result = await createGptChatCompletion(chatMessages, {
       temperature,
       max_tokens,
-      model,
     });
 
     res.json(result);
@@ -33,13 +32,12 @@ router.post('/message', async (req, res) => {
 
 router.post('/stream', async (req, res) => {
   try {
-    const { messages, systemPrompt, temperature, max_tokens, model } = req.body;
+    const { messages, systemPrompt, temperature, max_tokens } = req.body;
     const chatMessages = buildChatMessages(messages, systemPrompt);
 
     await streamGptChatCompletion(chatMessages, res, {
       temperature,
       max_tokens,
-      model,
     });
   } catch (err) {
     console.error('GPT chat stream error:', err);

@@ -1,3 +1,4 @@
+import { getModels, isGptModel } from '../config/models.js';
 import express from 'express';
 import { getSettings, updateSettings, SETTINGS_FIELDS } from '../config/settingsStore.js';
 
@@ -12,6 +13,8 @@ function maskValue(value) {
   if (value.length <= 4) return '****';
   return `${'*'.repeat(value.length - 4)}${value.slice(-4)}`;
 }
+
+router.get('/models', (req, res) => res.json(getModels()));
 
 router.use((req, res, next) => {
   if (!isDesktopMode()) {
@@ -45,8 +48,15 @@ router.post('/', (req, res) => {
     }
   }
 
+  for (const key of ['GPT_CHAT_MODEL', 'GPT_IMAGE_MODEL']) {
+    const id = partial[key];
+    if (id != null && id !== '' && !isGptModel(id)) {
+      return res.status(400).json({ error: key + ' chỉ hỗ trợ model GPT.' });
+    }
+  }
+
   updateSettings(partial);
-  res.json({ ok: true });
+  res.json({ ok: true, models: getModels() });
 });
 
 export default router;

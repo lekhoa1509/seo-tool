@@ -1,3 +1,4 @@
+import { useModels } from '../Models';
 import React, { useState } from 'react';
 import {
   PenTool, Loader2, Plus, X, Copy, Download, Sparkles,
@@ -69,6 +70,7 @@ function formatElapsed(seconds) {
 }
 
 function FeaturedImageCard({ featuredImage, imageError, imageSrc, status, onDownload }) {
+  const { image } = useModels();
   if (!imageSrc && !imageError && !status) return null;
 
   const imageStatus = typeof status === 'string' ? { status, message: 'Đang tạo ảnh...' } : status;
@@ -86,7 +88,7 @@ function FeaturedImageCard({ featuredImage, imageError, imageSrc, status, onDown
             <ImageIcon size={16} className="text-teal-500" />
             Ảnh bài viết
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">Model: {featuredImage?.model || 'cx/gpt-5.4-image'}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Model: {featuredImage?.model || image}</p>
         </div>
         {imageSrc && (
           <button type="button" onClick={onDownload} className="btn-outline text-sm">
@@ -661,6 +663,7 @@ function InternalLinksCard({ usedInternalLinks, candidates, fetchError }) {
 }
 
 export default function BlogWriter() {
+  const { chat: model, image } = useModels();
   const [form, setForm] = useState({
     topic: '',
     keywords: [''],
@@ -1079,7 +1082,7 @@ export default function BlogWriter() {
           <PenTool size={24} className="text-pink-500" />
           AI Content Writer
         </h1>
-        <p className="text-slate-500 text-sm mt-1">Viết blog và bài sản phẩm SEO bằng cx/gpt-5.5</p>
+        <p className="text-slate-500 text-sm mt-1">Viết blog và bài sản phẩm SEO bằng {model}</p>
       </div>
 
       <div className="card p-5">
@@ -1199,7 +1202,7 @@ export default function BlogWriter() {
             </span>
             <span>
               <span className="block font-semibold">Viết kèm hình ảnh</span>
-              <span className="block text-xs text-slate-500">Sinh ảnh featured bằng cx/gpt-5.4-image</span>
+              <span className="block text-xs text-slate-500">Sinh ảnh featured bằng {image}</span>
             </span>
           </label>
 

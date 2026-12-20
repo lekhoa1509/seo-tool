@@ -1,10 +1,10 @@
+import { getChatModel } from '../config/models.js';
 import OpenAI from 'openai';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
 const DEFAULT_BASE_URL = 'https://khoaapi.duckdns.org/v1';
-const DEFAULT_MODEL = 'cx/gpt-5.5';
 
 // Built lazily (not at module import time) so the server can still start
 // and serve the Settings page when no API key is configured yet.
@@ -19,14 +19,10 @@ function getClient() {
   return new OpenAI({ apiKey, baseURL });
 }
 
-function getModel() {
-  return process.env.GPT_CHAT_MODEL || DEFAULT_MODEL;
-}
-
 export async function chatCompletion(systemPrompt, userPrompt, options = {}) {
   const openai = getClient();
   const payload = {
-    model: getModel(),
+    model: getChatModel(),
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },
@@ -58,7 +54,7 @@ export async function streamCompletion(systemPrompt, userPrompt, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
 
   const stream = await openai.chat.completions.create({
-    model: getModel(),
+    model: getChatModel(),
     messages: [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userPrompt },

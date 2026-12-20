@@ -1,3 +1,4 @@
+import { ModelProvider } from './Models';
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
@@ -17,6 +18,7 @@ import Settings from './pages/Settings';
 
 export default function App() {
   return (
+    <ModelProvider>
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
@@ -37,5 +39,6 @@ export default function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </ModelProvider>
   );
 }
