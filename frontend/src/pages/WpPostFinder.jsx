@@ -11,6 +11,7 @@ import {
   Search,
 } from 'lucide-react';
 import { wpPostFinderAPI } from '../utils/api';
+import WpReplace from './WpReplace';
 
 const DEFAULT_PHRASE = 'tốt nhất';
 
@@ -57,6 +58,8 @@ function formatDate(value) {
 }
 
 export default function WpPostFinder() {
+  const [replace, setReplace] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     wpUrl: localStorage.getItem('woo_wp_url') || localStorage.getItem('wp_url') || '',
     wpUsername: localStorage.getItem('wp_username') || '',
@@ -114,10 +117,17 @@ export default function WpPostFinder() {
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-800">
           <FileSearch size={24} className="text-rose-500" />
-          Tìm bài viết WP
+          Tìm & thay thế WordPress
         </h1>
       </div>
 
+      <div className="flex gap-2">
+        {['Tìm bài viết', 'Thay thế hàng loạt'].map((label, index) => (
+          <button key={label} disabled={busy || loading} onClick={() => setReplace(Boolean(index))}
+            className={replace === Boolean(index) ? 'btn-primary' : 'btn-secondary'}>{label}</button>
+        ))}
+      </div>
+      {replace ? <WpReplace initial={form} busy={busy} setBusy={setBusy} /> : <>
       <form onSubmit={searchPosts} className="card p-5">
         <div className="grid gap-4 lg:grid-cols-2">
           <div>
@@ -291,6 +301,7 @@ export default function WpPostFinder() {
           </div>
         </div>
       )}
+      </>}
     </div>
   );
 }

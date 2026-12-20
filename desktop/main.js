@@ -2,10 +2,8 @@ const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
-const { spawn, execFile } = require('child_process');
-const { promisify } = require('util');
-
-const execFileAsync = promisify(execFile);
+const { spawn } = require('child_process');
+const { updateMac, stopBackend } = require('./macUpdate');
 
 const PORT = 4573;
 const UPDATE_REPO = 'lekhoa1509/seo-tool';
@@ -111,6 +109,8 @@ async function downloadToFile(url, destPath, onProgress) {
 }
 
 function registerUpdateHandlers() {
+  let release;
+  let updating = false;
   ipcMain.handle('update:check', async () => {
     const current = app.getVersion();
 
@@ -129,7 +129,7 @@ function registerUpdateHandlers() {
       const pkgAsset = assets.find((a) => a.name.endsWith('.pkg'));
       const dmgAsset = assets.find((a) => a.name.endsWith('.dmg'));
 
-      return {
+      release = {
         ok: true,
         current,
         latest: latestTag.replace(/^v/, ''),
@@ -142,58 +142,48 @@ function registerUpdateHandlers() {
           ? { name: dmgAsset.name, url: dmgAsset.browser_download_url, size: dmgAsset.size }
           : null,
       };
+      return release;
     } catch (err) {
       return { ok: false, current, error: err.message };
     }
   });
 
   ipcMain.handle('update:download-and-install', async (event, asset) => {
-    if (!asset?.url || !asset?.name) {
-      throw new Error('Thiếu thông tin file cập nhật');
+    if (updating) throw new Error('Đang cài đặt bản cập nhật.');
+    const selected = release?.pkg || release?.dmg;
+    if (!release?.hasUpdate || !selected?.name || selected.name !== asset?.name ||
+        selected.url !== asset?.url || path.basename(selected.name) !== selected.name) {
+      throw new Error('Hãy kiểm tra lại phiên bản trước khi tải.');
     }
-
-    const destPath = path.join(app.getPath('downloads'), asset.name);
-
-    await downloadToFile(asset.url, destPath, (percent) => {
-      event.sender.send('update:download-progress', percent);
-    });
-
-    if (!destPath.endsWith('.pkg')) {
-      // Only .pkg supports the silent `installer` CLI below; anything else
-      // (e.g. .dmg) falls back to opening it for the user to install by hand.
-      await shell.openPath(destPath);
-      return { path: destPath, installed: false };
-    }
-
-    event.sender.send('update:install-status', 'installing');
-
+    const version = release.latest;
+    const send = (channel, value) => {
+      if (!event.sender.isDestroyed()) event.sender.send(channel, value);
+    };
+    updating = true;
     try {
-      await installPkgSilently(destPath);
-    } catch (err) {
-      // User cancelled the password prompt, or the install failed. Fall back
-      // to just opening the installer so they can finish it by hand.
-      await shell.openPath(destPath);
-      throw new Error(`Cài ngầm thất bại (${err.message}). Đã mở trình cài đặt để bạn cài thủ công.`);
+      const destPath = path.join(app.getPath('downloads'), selected.name);
+      await downloadToFile(selected.url, destPath, percent => send('update:download-progress', percent));
+      if (!destPath.endsWith('.pkg')) {
+        const error = await shell.openPath(destPath);
+        if (error) throw new Error(error);
+        return { path: destPath, installed: false };
+      }
+      await updateMac({
+        file: destPath, version,
+        open: file => shell.openPath(file),
+        notify: status => send('update:install-status', status),
+        restart: async execPath => {
+          await stopBackend(backendProcess);
+          backendProcess = null;
+          app.relaunch({ execPath, args: [] });
+          app.exit(0);
+        },
+      });
+      return { path: destPath, installed: true };
+    } finally {
+      updating = false;
     }
-
-    event.sender.send('update:install-status', 'restarting');
-    setTimeout(() => {
-      app.relaunch();
-      app.exit(0);
-    }, 800);
-
-    return { path: destPath, installed: true };
   });
-}
-
-async function installPkgSilently(pkgPath) {
-  // `installer -pkg ... -target /` needs root. Routing it through
-  // `osascript ... with administrator privileges` shows the native macOS
-  // password/Touch ID prompt (one click) instead of a Terminal window, and
-  // runs the installer with no GUI wizard (no Continue/Install/Close clicks).
-  const shellCommand = `installer -pkg ${JSON.stringify(pkgPath)} -target /`;
-  const appleScript = `do shell script ${JSON.stringify(shellCommand)} with administrator privileges`;
-  await execFileAsync('osascript', ['-e', appleScript]);
 }
 
 async function createWindow() {
@@ -238,7 +228,6 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => {
-  if (backendProcess) backendProcess.kill();
   if (process.platform !== 'darwin') app.quit();
 });
 

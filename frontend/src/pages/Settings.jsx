@@ -6,11 +6,11 @@ import { settingsAPI } from '../utils/api';
 const isDesktopApp = typeof window !== 'undefined' && Boolean(window.electronAPI);
 
 function UpdateChecker() {
-  const [status, setStatus] = useState('idle'); // idle | checking | up-to-date | available | downloading | installing | restarting | downloaded | error
+  const [status, setStatus] = useState('idle');
   const [info, setInfo] = useState(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
-  const [installedSilently, setInstalledSilently] = useState(false);
+  const busy = ['checking', 'downloading', 'installing', 'manual', 'verifying', 'restarting'].includes(status);
 
   if (!isDesktopApp) return null;
 
@@ -46,10 +46,7 @@ function UpdateChecker() {
 
     try {
       const result = await window.electronAPI.downloadAndInstall(asset);
-      setInstalledSilently(Boolean(result.installed));
-      // If installed silently, the app is about to relaunch (status already
-      // moved to "restarting"); otherwise the installer was just opened.
-      if (!result.installed) setStatus('downloaded');
+      setStatus(result.installed ? 'restarting' : 'downloaded');
     } catch (err) {
       setStatus('error');
       setError(err.message || 'Tải bản cập nhật thất bại');
@@ -71,7 +68,7 @@ function UpdateChecker() {
         <button
           type="button"
           onClick={handleCheck}
-          disabled={status === 'checking' || status === 'downloading'}
+          disabled={busy}
           className="px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2 disabled:opacity-60"
         >
           {status === 'checking' ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
@@ -102,7 +99,7 @@ function UpdateChecker() {
             onClick={handleDownload}
             className="gradient-bg text-white px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"
           >
-            <Download size={16} /> Tải về &amp; cài đặt
+            <Download size={16} /> {info.pkg ? 'Cài đặt và tự khởi động lại' : 'Tải bản DMG'}
           </button>
         </div>
       )}
@@ -123,6 +120,16 @@ function UpdateChecker() {
         </div>
       )}
 
+      {status === 'manual' && (
+        <p className="text-sm text-slate-600" role="status">
+          Hoàn tất cài đặt trong cửa sổ Installer. Giữ SEO Tool đang chạy để ứng dụng tự mở lại sau khi xác nhận bản mới.
+        </p>
+      )}
+
+      {status === 'verifying' && (
+        <p className="text-sm text-slate-600" role="status">Đang kiểm tra bản mới trong Applications…</p>
+      )}
+
       {status === 'restarting' && (
         <div className="flex items-center gap-2 text-sm text-slate-600">
           <Loader2 size={16} className="animate-spin" />
@@ -133,9 +140,7 @@ function UpdateChecker() {
       {status === 'downloaded' && (
         <div className="text-sm text-emerald-600 flex items-center gap-2">
           <PartyPopper size={16} />
-          {installedSilently
-            ? 'Đã cài xong, app sẽ tự khởi động lại.'
-            : 'Đã mở trình cài đặt — làm theo hướng dẫn để hoàn tất, sau đó mở lại app.'}
+          Đã mở file DMG. Kéo SEO Tool vào Applications, sau đó thoát và mở lại ứng dụng.
         </div>
       )}
     </div>

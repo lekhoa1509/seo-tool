@@ -69,14 +69,14 @@ const getTools = (model) => [
     features: ['WooCommerce', 'Google Sheet', 'Usage Tab', 'Storage Tab'],
   },
   {
-    title: 'Tìm bài viết WP',
-    description: 'Lọc bài viết WordPress theo cụm từ đang xuất hiện trong H1',
+    title: 'Tìm & thay thế WP',
+    description: 'Tìm bài, xem trước và thay nội dung hàng loạt trên WordPress và WooCommerce',
     icon: FileSearch,
     path: '/wp-post-finder',
     color: 'from-rose-500 to-red-600',
     bgColor: 'bg-rose-50',
     textColor: 'text-rose-600',
-    features: ['WordPress', 'H1 Filter', 'Post Status', 'Edit Link'],
+    features: ['WordPress', 'WooCommerce', 'Xem trước', 'Hoàn tác'],
   },
   {
     title: 'Chat GPT',

@@ -80,6 +80,10 @@ export const productTabsAPI = {
 };
 
 export const wpPostFinderAPI = {
+  preview: data => api.post('/wp-post-finder/preview', data),
+  apply: data => api.post('/wp-post-finder/apply', data, { timeout: LONG_RUNNING_TIMEOUT }),
+  backups: data => api.post('/wp-post-finder/backups', data),
+  undo: data => api.post('/wp-post-finder/undo', data, { timeout: LONG_RUNNING_TIMEOUT }),
   search: (data) => api.post('/wp-post-finder/search', data, { timeout: LONG_RUNNING_TIMEOUT }),
 };
 

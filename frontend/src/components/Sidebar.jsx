@@ -71,7 +71,7 @@ const navItems = [
     color: 'text-cyan-500',
   },
   {
-    label: 'Tìm bài viết WP',
+    label: 'Tìm & thay thế WP',
     path: '/wp-post-finder',
     icon: FileSearch,
     color: 'text-rose-500',
